@@ -1,3 +1,11 @@
+## [5.0.1](https://github.com/gregoryedgerton/golden-grids/compare/v5.0.0...v5.0.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* exclude demo assets from the library package ([#45](https://github.com/gregoryedgerton/golden-grids/issues/45)) ([30fcd3b](https://github.com/gregoryedgerton/golden-grids/commit/30fcd3b8482a1090cccd92bddb3033275ef1a4a5))
+* warn about discarded GoldenGrid children in development ([#46](https://github.com/gregoryedgerton/golden-grids/issues/46)) ([8141ee9](https://github.com/gregoryedgerton/golden-grids/commit/8141ee9db74dc8b0269dc9c3525a95f35c10682c))
+
 # [5.0.0](https://github.com/gregoryedgerton/golden-grids/compare/v4.11.0...v5.0.0) (2026-08-22)
 
 
