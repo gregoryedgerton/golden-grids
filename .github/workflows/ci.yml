@@ -1,0 +1,39 @@
+name: CI
+
+# The first workflow that runs on a pull request. One job for the web library;
+# the other ports (Swift, Kotlin) and the fixtures check are tracked in #47 and
+# each adds a job beside this one.
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  js:
+    name: Web library (test, build, /core smoke)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 26
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm test
+
+      - run: npm run build
+
+      # Packs the build, installs the tarball into an empty project with no
+      # React, and imports /core under Node as an ES module and as CommonJS.
+      - run: npm run test:smoke
