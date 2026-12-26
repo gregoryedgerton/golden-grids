@@ -6,6 +6,7 @@ import path from "path";
 
 const isDemo = !!process.env.VITE_BUILD_DEMO;
 const isNative = !!process.env.VITE_BUILD_NATIVE;
+const isCore = !!process.env.VITE_BUILD_CORE;
 
 const exampleAlias = {
   "@gifcommit/golden-grids": path.resolve(__dirname, "src/index.ts"),
@@ -31,6 +32,31 @@ export default defineConfig(({ command }) => {
         },
         rollupOptions: {
           external: ["react", "react/jsx-runtime", "react-native"],
+        },
+      },
+    };
+  }
+
+  if (isCore) {
+    // React-free entry → dist/core. The model and the camera only: no React
+    // plugin (there is no JSX to compile), no CSS injection (there is no CSS),
+    // and NOTHING external — the entry has no dependencies, so a bundle that
+    // came out with an import in it would be a bug (scripts/smoke-core.mjs
+    // fails the build's check if one appears).
+    //
+    // The files are .mjs and .cjs on purpose. This package has no
+    // `"type": "module"`, so Node reads a `.js` file as CommonJS; the explicit
+    // extensions are what let `import` and `require` both work under plain
+    // Node, which is where this entry is for.
+    return {
+      build: {
+        outDir: "dist/core",
+        emptyOutDir: false, // keep the web and native builds' output intact
+        copyPublicDir: false,
+        lib: {
+          entry: "src/core/index.ts",
+          fileName: (format: string) => `golden-grids-core.${format === "es" ? "mjs" : "cjs"}`,
+          formats: ["es", "cjs"],
         },
       },
     };

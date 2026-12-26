@@ -16,16 +16,30 @@
       "react-native": "./dist/native/golden-grids-native.es.js",
       "import": "./dist/native/golden-grids-native.es.js",
       "require": "./dist/native/golden-grids-native.cjs.js"
+    },
+    "./core": {
+      "types": "./dist/core/types/core/index.d.ts",
+      "import": "./dist/core/golden-grids-core.mjs",
+      "require": "./dist/core/golden-grids-core.cjs"
+    }
+  },
+  "typesVersions": {
+    "*": {
+      "core": [
+        "dist/core/types/core/index.d.ts"
+      ]
     }
   },
   "scripts": {
-    "build": "vite build && npm run build:native",
+    "build": "vite build && npm run build:native && npm run build:core",
     "build:native": "VITE_BUILD_NATIVE=1 vite build && tsc -p tsconfig.native.json && rm -rf dist/native/types/native/__shims__",
+    "build:core": "VITE_BUILD_CORE=1 vite build && tsc -p tsconfig.core.json",
     "dev": "vite",
     "start": "vite",
     "serve": "vite preview",
     "build:demo": "VITE_BUILD_DEMO=1 vite build",
     "test": "jest",
+    "test:smoke": "node scripts/smoke-core.mjs",
     "gen:fixtures": "UPDATE_FIXTURES=1 jest renderModel spiralCamera.fixtures",
     "prepack": "npm run build",
     "prepublishOnly": "npm test",
@@ -62,6 +76,9 @@
     "react-native": ">=0.72.0"
   },
   "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
     "react-dom": {
       "optional": true
     },

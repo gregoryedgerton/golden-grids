@@ -9,5 +9,5 @@
     "outDir": "dist/native/types"
   },
   "include": ["src/native", "src/core", "src/utils"],
-  "exclude": ["src/native/__shims__"]
+  "exclude": ["src/native/__shims__", "src/core/index.ts"]
 }

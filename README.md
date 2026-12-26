@@ -78,6 +78,7 @@ The grid is computed from one shared, framework-agnostic model, so the same comp
 
 - **Web (React)** — `@gifcommit/golden-grids` (everything above)
 - **React Native** — `@gifcommit/golden-grids/native`
+- **No framework** — `@gifcommit/golden-grids/core`, the model and the camera with no renderer
 - **Native iOS (SwiftUI)** — a Swift package, `import GoldenGrids`
 - **Native Android (Jetpack Compose)** — a Kotlin module, `import com.gifcommit.goldengrids.GoldenGrid`
 
@@ -118,6 +119,57 @@ const frame = spiralCamera(layout, depth, width, height)
   }}
 />
 ```
+
+### No framework (`/core`)
+
+The `/core` entry is the model and the spiral camera with no renderer attached. It imports nothing — not React, not the DOM — so it runs anywhere JavaScript does: a build script under Node, a static-site generator, a Vue or Svelte app, or a renderer of your own.
+
+```ts
+import { computeRenderModel } from '@gifcommit/golden-grids/core'
+
+const model = computeRenderModel({ from: 1, to: 4 })
+// {
+//   kind: 'grid',                 // 'empty' | 'single' | 'grid'
+//   aspectRatio: { w: 5, h: 3 },  // the grid's own proportions
+//   slots: [                      // smallest box first, largest box last
+//     { rect: { left: 0.6, top: 0, width: 0.2, height: 0.333… }, color: null, childIndex: 3 },
+//     { rect: { left: 0.8, top: 0, width: 0.2, height: 0.333… }, color: null, childIndex: 2 },
+//     { rect: { left: 0.6, top: 0.333…, width: 0.4, height: 0.666… }, color: null, childIndex: 1 },
+//     { rect: { left: 0, top: 0, width: 0.6, height: 1 }, color: null, childIndex: 0 },
+//   ],
+//   placeholder: null,            // the skipped range, when from > 1
+// }
+```
+
+`computeRenderModel` takes the same `from`, `to`, `color`, `clockwise` and `placement` as `<GoldenGrid>` and returns what `<GoldenGrid>` draws. It is the function every renderer here is built on, and the model the Swift and Kotlin ports are checked against.
+
+- **`rect`** is a fraction of the grid, `0` to `1`. Multiply by 100 for a CSS percentage.
+- **`childIndex`** is the box's place in priority order: `0` is the largest box, the one the first `<GoldenBox>` fills. `slots` itself runs the other way, smallest to largest.
+- **`color`** is `null` without a `color` input. With one, a slot carries `{ kind: 'hsl', h, s, l }` (write it as `hsl(h, s%, l%)`) and the placeholder carries `{ kind: 'raw', value }`, your colour as you passed it.
+- **`placeholder`** is the one box that stands in for the skipped range when `from > 1`, or `null`. In `<GoldenGrid>` the last child fills it.
+
+Because it needs no browser, the layout can be worked out ahead of time — written into a stylesheet at build time, say, so a page is laid out before any script runs:
+
+```ts
+import { computeRenderModel } from '@gifcommit/golden-grids/core'
+
+const pct = (n: number) => `${n * 100}%`
+const { aspectRatio, slots } = computeRenderModel({ from: 1, to: 4 })
+
+const css = [
+  `.grid { position: relative; width: 100%; aspect-ratio: ${aspectRatio.w} / ${aspectRatio.h}; }`,
+  `.grid > * { position: absolute; }`,
+  ...slots.map(({ rect, childIndex }) =>
+    `.grid > .box-${childIndex} { left: ${pct(rect.left)}; top: ${pct(rect.top)}; width: ${pct(rect.width)}; height: ${pct(rect.height)}; }`
+  ),
+].join('\n')
+```
+
+`/core` injects no CSS, so the positioning rules are yours to write, as above.
+
+The entry also exports `generateGoldenGridLayout` and the whole [spiral camera](docs/spiral-dial.md), the same functions the main entry has, and these types: `RenderModel`, `RenderModelInput`, `RenderSlot`, `RenderPlaceholder`, `Rect`, `FillColor`, `PlacementValue`, `Square`, `GridLayout` and the camera's.
+
+React is an optional peer dependency: a project that only uses `/core` installs nothing besides this package. The main entry and `/native` render with React and still need it. `/core` ships as an ES module and as CommonJS, so `import` and `require` both work under Node.
 
 ### iOS (SwiftUI)
 

@@ -13,7 +13,7 @@ npm run setup     # once — installs the git hooks
 npm run dev       # the generator, on http://localhost:5173
 ```
 
-`npm run build` builds the library to `dist/` (web and `/native` entries).
+`npm run build` builds the library to `dist/` (the web, `/native` and `/core` entries).
 
 ## Running the tests
 
@@ -32,6 +32,19 @@ re-run the native suites:
 
 A change to the model that is not reflected in all three is a bug, not a
 feature.
+
+The `/core` entry has to stay free of React, and of every other package. The
+unit tests hold that for the source. For what a consumer installs, run the
+smoke test after a build:
+
+```bash
+npm run build && npm run test:smoke
+```
+
+It packs the build, installs the tarball into an empty project with no React,
+imports `/core` under Node as an ES module and as CommonJS, and type-checks a
+consumer file against the shipped declarations. The `CI` workflow runs
+`npm test`, the build and this smoke test on every pull request.
 
 ## What a useful bug report contains
 

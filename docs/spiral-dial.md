@@ -11,6 +11,9 @@ scroll-bound depth feels like one continuous dial. Framework-free: bind it to
 scroll, a slider, or a clock — the camera only answers "where is the viewport
 at depth d".
 
+Everything on this page is also exported from `@gifcommit/golden-grids/core`,
+which imports no React: use that entry for a dial in a project without it.
+
 ```ts
 import {
   generateGoldenGridLayout,
