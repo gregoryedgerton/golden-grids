@@ -1,3 +1,10 @@
+# [5.1.0](https://github.com/gregoryedgerton/golden-grids/compare/v5.0.1...v5.1.0) (2026-12-26)
+
+
+### Features
+
+* **core:** add a react-free /core entry that exports computeRenderModel ([#94](https://github.com/gregoryedgerton/golden-grids/issues/94)) ([4dc3ac2](https://github.com/gregoryedgerton/golden-grids/commit/4dc3ac2a24d0de67d65fd235f8fc6de5fac7059c)), closes [#49](https://github.com/gregoryedgerton/golden-grids/issues/49)
+
 ## [5.0.1](https://github.com/gregoryedgerton/golden-grids/compare/v5.0.0...v5.0.1) (2026-12-23)
 
 
